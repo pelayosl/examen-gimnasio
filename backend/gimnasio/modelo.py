@@ -51,18 +51,28 @@ def main():
 
 
 def cargar_modelo(ruta=RUTA_MODELO) -> dict:
-    # TODO C2
-    pass
+    return joblib.load(ruta)
 
 
 def clasificar_riesgo(probabilidad: float) -> str:
-    # TODO C2
-    pass
+    if probabilidad < UMBRAL_MEDIO:
+        return "bajo"
+    if probabilidad < UMBRAL_ALTO:
+        return "medio"
+    return "alto"
 
 
 def predecir(entrada: SocioEntrada, payload: dict) -> PrediccionSalida:
-    # TODO C2
-    pass
+    df = pd.DataFrame([entrada.model_dump()])
+    df = codificar(df)
+    probabilidad = round(payload["modelo"].predict_proba(df)[0][1], 4)
+    riesgo = clasificar_riesgo(probabilidad)
+    version = payload["version"]
+    return PrediccionSalida(
+        probabilidad_baja=probabilidad,
+        riesgo=riesgo,
+        version_modelo=version
+    )
 
 
 if __name__ == "__main__":

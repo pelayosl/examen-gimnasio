@@ -6,6 +6,9 @@ __pycache__/
 # Entornos virtuales (se recrean con uv sync)
 .venv
 
+# A2
+models/
+.env
 
 # Temporales de pytest
 .pytest_tmp/

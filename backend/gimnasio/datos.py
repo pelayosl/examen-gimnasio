@@ -33,22 +33,35 @@ VARIABLES = [
 
 
 def cargar_datos(ruta) -> pd.DataFrame:
-    # TODO B1
-    pass
+    datos = pd.read_csv(ruta, sep=",")
+    for columna in COLUMNAS_OBLIGATORIAS:
+        if columna not in datos.columns:
+            raise ValueError(f"Falta la columna obligatoria {columna}")
+    return datos
 
 
 def normalizar_texto(valor) -> str:
-    # TODO B2
-    pass
+    return valor.strip().lower()
 
 
 def limpiar(datos: pd.DataFrame) -> pd.DataFrame:
-    # TODO B2
-    pass
+    _datos = datos.copy()
+    _datos = _datos[_datos[OBJETIVO].notnull()]
+    for columna in COLUMNAS_CON_NULOS:
+        mediana = _datos[columna].median()
+        _datos[columna] = _datos[columna].fillna(mediana)
+        
+    _datos["plan"] = _datos["plan"].apply(normalizar_texto)
+    _datos["entrenador_personal"] = _datos["entrenador_personal"].apply(normalizar_texto)
+    return _datos
 
 
 def codificar(datos: pd.DataFrame) -> pd.DataFrame:
     codificado = datos.copy()
     codificado["plan"] = codificado["plan"].replace(PLANES).astype(int)
-    # TODO B3
-    pass
+
+    codificado["entrenador_personal"] = codificado["entrenador_personal"] \
+        .replace(SI_NO) \
+        .astype(int)
+    
+    return codificado[VARIABLES]
